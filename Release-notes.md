@@ -1,5 +1,13 @@
 See the [pac4j release notes](http://www.pac4j.org/docs/release-notes.html) as well.
 
+### Version 6.0.1
+
+- Fix an exception on session creation
+
+### Version 6.0.0
+
+- Update to JAX-RS v3 and servlet v5
+
 ### Version 5.0.1
 
 - Fix an exception on session creation
