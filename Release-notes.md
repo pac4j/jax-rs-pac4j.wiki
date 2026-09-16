@@ -2,7 +2,7 @@ See the [pac4j release notes](http://www.pac4j.org/docs/release-notes.html) as w
 
 ### Version 7.0.1
 - Upgrade to pac4j v6.5.8
-- `SessionStore` can be overriden
+- `SessionStore` can be overridden
 
 ### Version 7.0.0
 - Upgrade to pac4j v6
