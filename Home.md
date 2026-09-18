@@ -1,18 +1,19 @@
-* [Dependencies](https://github.com/pac4j/jax-rs-pac4j/wiki/Dependencies)
+# jax-rs-pac4j 8
 
----
+Secure Jakarta REST applications with pac4j. Version **8.0.0** supports **Jersey 3.1 and 4.0**, and **RESTEasy 6.2 and 7.0**, on **Java 17** with **pac4j 6.5.8**.
 
-* [Security configuration](https://github.com/pac4j/jax-rs-pac4j/wiki/Security-configuration)
-* [Callback configuration](https://github.com/pac4j/jax-rs-pac4j/wiki/Callback-configuration)
-* [Logout configuration](https://github.com/pac4j/jax-rs-pac4j/wiki/Logout-configuration)
+## Get started
 
----
+1. [Choose your dependencies](Dependencies).
+2. [Configure clients, sessions and runtime registration](Security-configuration).
+3. [Protect your resources](Apply-security).
+4. [Read the authenticated user profile](Get-the-authenticated-user-profiles).
 
-* [Apply security](https://github.com/pac4j/jax-rs-pac4j/wiki/Apply-security)
-* [Get the authenticated user profiles](https://github.com/pac4j/jax-rs-pac4j/wiki/Get-the-authenticated-user-profiles)
+For browser login flows, also configure the [callback](Callback-configuration) and [logout](Logout-configuration) endpoints.
 
----
+## Reference
 
-* [Release notes](https://github.com/pac4j/jax-rs-pac4j/wiki/Release-Notes)
-* [Migration guide](https://github.com/pac4j/jax-rs-pac4j/wiki/Migration-guide)
-* [Next version](https://github.com/pac4j/jax-rs-pac4j/wiki/Next-version)
+- [Components and features](Components-and-features)
+- [Migration guide](Migration-guide)
+- [Release notes](Release-notes)
+- [Development versions](Next-version)

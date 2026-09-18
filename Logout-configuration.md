@@ -1,29 +1,33 @@
-You can log out the current authenticated user using the `LogoutFilter`. It has the following behaviour:
+Register `Pac4JSecurityFeature` and a resource annotated with `@Pac4JLogout` to log out a user. For session-based authentication, use the [Servlet or Grizzly integration](Security-configuration).
 
-1) after logout, the user is redirected to the url defined by the `url` request parameter if it matches the `logoutUrlPattern`
+## Local logout without a redirect
 
-2) or the user is redirected to the `defaultUrl` if it is defined
-
-3) otherwise, a blank page is displayed.
-
-## Setup with annotations
-
-In order to bind the filter to an URL, it must be bound to a JAX-RS Resource method using the `@Pac4JLogout` annotation.
-
-For example:
 ```java
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.Path;
+import org.pac4j.jax.rs.annotations.Pac4JLogout;
+
+@Path("/session")
+public class SessionResource {
     @DELETE
-    @Path("/session")
-    @Pac4JLogout(skipResponse = true)
+    @Pac4JLogout(localLogout = true, destroySession = true, skipResponse = true)
     public void logout() {
-        // do nothing
+        // The logout filter has cleared the session; return an empty response.
     }
+}
 ```
 
-## Available parameters
+For a browser redirect after logout, omit `skipResponse = true` and configure `defaultUrl`. A URL supplied through the `url` request parameter must match `logoutUrlPattern` before it can be used as the redirect destination.
 
-1) `defaultUrl` (optional): the default logout url if no `url` request parameter is provided or if the `url` does not match the `logoutUrlPattern` (not defined by default)
+## Annotation parameters
 
-2) `logoutUrlPattern` (optional): the logout url pattern that the `url` parameter must match (only relative urls are allowed by default).
+| Parameter | Purpose |
+|---|---|
+| `defaultUrl` | Fallback redirect URL after logout. |
+| `logoutUrlPattern` | Allowed redirect URL pattern; relative URLs are allowed by default. |
+| `localLogout` | Removes the application profiles when enabled. |
+| `destroySession` | Invalidates the HTTP session when enabled. |
+| `centralLogout` | Requests logout at the identity provider when supported by the client. |
+| `skipResponse` | Leaves response handling to the resource instead of applying pac4j's redirect. |
 
-3) `skipResponse` (optional): by default pac4j builds an answer (to redirect to the logout url), if this is set to `true` then the response will be skipped. In the case of RESTful APIs, it can make sense to not use redirection.
+Use `centralLogout` with normal response handling when the identity provider requires a browser redirect. For direct clients, clearing a session does not revoke credentials: the next request can authenticate again using those credentials.

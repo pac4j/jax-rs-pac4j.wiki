@@ -1,5 +1,19 @@
 See the [pac4j release notes](http://www.pac4j.org/docs/release-notes.html) as well.
 
+### Version 8.0.0
+
+- Add `jersey4-pac4j` for Jersey 4.0 / Jakarta REST 4.0.
+- Add `resteasy7-pac4j` for RESTEasy 7.0 / Jakarta REST 4.0.
+- Retain `jersey3-pac4j` and upgrade `resteasy6-pac4j` to RESTEasy 6.2.19.Final / Jakarta REST 3.1.
+- Use RESTEasy 7.0.5.Final and align the separate RESTEasy test runtimes with Servlet 6.0 / CDI 4.0 and Servlet 6.1 / CDI 4.1 respectively.
+- Use Undertow EE for the RESTEasy 7 Servlet 6.1 test container.
+- Align Grizzly dependencies on 4.0.2 and restore execution of the Jersey test suites with JUnit Vintage.
+- Run 214 tests across the integrations and shared core, including a Servlet 6.1 integration test.
+- Remove the unused Log4j 1 dependency-management entry.
+- Keep Java 17 and pac4j 6.5.8 as the baseline.
+
+See the [v8 migration guide](Migration-guide) and [dependency matrix](Dependencies).
+
 ### Version 7.0.1
 - Upgrade to pac4j v6.5.8
 - `SessionStore` can be overridden

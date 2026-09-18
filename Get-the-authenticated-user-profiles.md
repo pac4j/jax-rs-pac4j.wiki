@@ -1,87 +1,60 @@
-When using Jersey or Resteasy as the JAX-RS runtime, it is possible to directly inject a pac4j profile or profile manager using method parameters injection.
-When using another JAX-RS runtime, see below for workarounds.
+## Enable parameter injection
 
-## Using method parameters injection
+With Jersey 3 or 4, register `Pac4JValueFactoryProvider.Binder`. With RESTEasy 6 or 7, register `Pac4JProfileInjectorFactory`. See [Security configuration](Security-configuration).
 
-You can get the profile of the authenticated user using the annotation `@Pac4JProfile` like so:
+## Required profile
 
-```java
-    @GET
-    @Produces(MediaType.APPLICATION_JSON)
-    @Pac4JSecurity(authorizers = "isAuthenticated")
-    public UserData getUserData(@Pac4JProfile CommonProfile profile) {
-        // profile can't be null
-        LOG.debug("Returning infos for {}", profile.getId());
-
-        return new UserData(profile.getId(), profile.getDisplayName());
-    }
-```
-
-It is also possible to inject a optional `CommonProfile` like so:
+Protect the method and inject the authenticated profile:
 
 ```java
-    @GET
-    @Produces(MediaType.APPLICATION_JSON)
-    public UserData getUserData(@Pac4JProfile Optional<CommonProfile> profile) {
-        if (profile.isPresent()) {
-            LOG.debug("Returning infos for {}", profile.getId());
-
-            return new UserData(profile.getId(), profile.getDisplayName());
-        } else {
-            throw new WebApplicationExcpotion(401);
-        }
-    }
+@GET
+@Pac4JSecurity(clients = "DirectBasicAuthClient", authorizers = "isAuthenticated")
+public String me(@Pac4JProfile CommonProfile profile) {
+    return profile.getId();
+}
 ```
 
-You can also get the profile manager (which gives access to more advanced information about the profile) using the annotation `@Pac4JProfileManager` like so:
+The annotations are in `org.pac4j.jax.rs.annotations`; `CommonProfile` is in `org.pac4j.core.profile`. Use a client-specific profile type only when the configured client produces that type.
+
+## Optional profile
+
+For a resource that may be called without an authenticated user:
 
 ```java
-    @GET
-    @Produces(MediaType.APPLICATION_JSON)
-    public UserData getUserData(@Pac4JProfileManager ProfileManager<CommonProfile> profileM) {
-
-        final CommonProfile profile = profileM.get(true).get();
-
-        LOG.debug("Returning infos for {}", profile.getId());
-
-        return new UserData(profile.getId(), profile.getDisplayName());
-    }
+@GET
+public String currentUser(@Pac4JProfile Optional<CommonProfile> profile) {
+    return profile.map(CommonProfile::getId).orElse("anonymous");
+}
 ```
 
-You can test if the user is authenticated using `profileManager.isAuthenticated()`.
-You can get all the profiles of the authenticated user (if ever multiple ones are kept) using `profileManager.getAll(true)`.
+An optional injection does not itself trigger authentication. The profile must already be available to the request or session.
 
-The retrieved profile is at least a `CommonProfile`, from which you can retrieve the most common attributes that all profiles share. But you can also cast the user profile to the appropriate profile according to the provider used for authentication. For example, after a Facebook authentication:
+## Profile manager
+
+In pac4j 6, `ProfileManager` is not generic. Use `getProfile()` and `getProfiles()`:
 
 ```java
-FacebookProfile facebookProfile = (FacebookProfile) commonProfile;
+@GET
+@Pac4JSecurity(clients = "DirectBasicAuthClient", authorizers = "isAuthenticated")
+public String managedUser(@Pac4JProfileManager ProfileManager manager) {
+    return manager.getProfile().map(UserProfile::getId).orElse("anonymous");
+}
 ```
 
-or even:
+`ProfileManager` and `UserProfile` are in `org.pac4j.core.profile`. `manager.isAuthenticated()` checks whether a profile is available; `manager.getProfiles()` returns all available profiles.
+
+## Standard Jakarta REST security context
+
+When the security filter grants access, it installs a security context containing the principal and roles. This avoids integration-specific parameter injection:
+
 ```java
-    @GET
-    @Produces(MediaType.APPLICATION_JSON)
-    public UserData getUserData(@Pac4JProfile FacebookProfile profile) {
-        LOG.debug("Returning infos for {}", profile.getId());
-
-        return new UserData(profile.getId(), profile.getDisplayName());
-    }
+@GET
+@Pac4JSecurity(clients = "DirectBasicAuthClient", authorizers = "isAuthenticated")
+public String principal(@Context SecurityContext context) {
+    return context.getUserPrincipal().getName();
+}
 ```
 
-## Without method parameters injection
+`Context` and `SecurityContext` are in `jakarta.ws.rs.core`. Use `context.isUserInRole(...)` to query the profile's roles.
 
-Other solutions involves:
- - retrieving the `SecurityContext` and casting it to `Pac4JSecurityContext` to access the profiles.
- - retrieving the `SecurityContext` and casting it to `Pac4JSecurityContext` to access the `JaxRsContext`.
- - retrieving the `JaxRsContext` in order to instantiate a `JaxRsProfileManager`.
-
-To retrieve the `Pac4JSecurityContext` or the `JaxRsContext`, see [JerseyResource.java](src/test/java/org/pac4j/jax/rs/resources/JerseyResource.java) or [RestEasyResource.java](src/test/java/org/pac4j/jax/rs/resources/RestEasyResource.java) for examples.
-
-Worst case scenario, when using a JAX-RS runtime running on top of a Servlet container, it is always possible to simply exploit the `HttpServletRequest` as explained [there](https://github.com/pac4j/j2e-pac4j#5-get-the-user-profile-profilemanager):
-```java
-    @GET
-    public void get(@Context HttpServletRequest request) {
-        ProfileManager manager = new ProfileManager(new J2EContext(request, null));
-        Optional<CommonProfile> profile = manager.get(true);
-    }
-```
+For access to the pac4j context and session store, see the [Jersey example](https://github.com/pac4j/jax-rs-pac4j/blob/master/jersey4/src/test/java/org/pac4j/jax/rs/resources/JerseyResource.java) and [RESTEasy example](https://github.com/pac4j/jax-rs-pac4j/blob/master/resteasy7/src/test/java/org/pac4j/jax/rs/resources/RestEasyResource.java). Avoid assuming that a container-injected `SecurityContext` proxy can be cast directly to the pac4j implementation.

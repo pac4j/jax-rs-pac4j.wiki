@@ -1,128 +1,125 @@
-The configuration (`org.pac4j.core.config.Config`) contains all the clients and authorizers required by the application to handle security.
+The examples on this page target **jax-rs-pac4j 8.0.0 / pac4j 6.5.8** and use `jakarta.ws.rs` imports.
 
+## Create the pac4j configuration
+
+A `Config` contains the authentication clients and authorization rules. For HTTP Basic authentication, supply your application's username/password authenticator:
 
 ```java
-GoogleOidcClient oidcClient = new GoogleOidcClient();
-oidcClient.setClientID("id");
-oidcClient.setSecret("secret");
-oidcClient.addCustomParam("prompt", "consent");
+import org.pac4j.core.config.Config;
+import org.pac4j.core.credentials.authenticator.Authenticator;
+import org.pac4j.http.client.direct.DirectBasicAuthClient;
 
-SAML2ClientConfiguration cfg = new SAML2ClientConfiguration("resource:samlKeystore.jks",
-    "pac4j-demo-passwd", "pac4j-demo-passwd", "resource:testshib-providers.xml");
-cfg.setMaximumAuthenticationLifetime(3600);
-cfg.setServiceProviderEntityId("urn:mace:saml:pac4j.org");
-cfg.setServiceProviderMetadataPath("sp-metadata.xml");
-SAML2Client saml2Client = new SAML2Client(cfg);
-
-FacebookClient facebookClient = new FacebookClient("fbId", "fbSecret");
-TwitterClient twitterClient = new TwitterClient("twId", "twSecret");
-
-FormClient formClient = new FormClient("http://localhost:8080/loginForm.jsp",
-    new SimpleTestUsernamePasswordAuthenticator());
-IndirectBasicAuthClient basicAuthClient = new IndirectBasicAuthClient(
-    new SimpleTestUsernamePasswordAuthenticator());
-
-CasClient casClient = new CasClient("http://mycasserver/login");
-
-ParameterClient parameterClient = new ParameterClient("token", new JwtAuthenticator("salt"));
-
-Config config = new Config("/callback", oidcClient, saml2Client, facebookClient,
-	                  twitterClient, formClient, basicAuthClient, casClient, parameterClient);
-config.getClients().setUrlResolver(new JaxRsUrlResolver());
-config.getClients().setAjaxRequestResolver(new JaxRsAjaxRequestResolver());
-
-config.addAuthorizer("admin", new RequireAnyRoleAuthorizer("ROLE_ADMIN"));
-config.addAuthorizer("custom", new CustomAuthorizer());
+public class SecurityConfig {
+    public static Config create(Authenticator authenticator) {
+        return new Config(new DirectBasicAuthClient(authenticator));
+    }
 }
 ```
 
-## Customization
+The authenticator validates credentials against your user store and returns the authenticated profile. Add `org.pac4j:pac4j-http:6.5.8` for this client; see [Dependencies](Dependencies) for other protocols.
 
-1) **RECOMMENDED** the `JaxRsUrlResolver` as the default callback url resolver, it will ensure that in practice, the callback url passed to external authentication system corresponds to the real URL of the callback endpoint
+Add named authorizers to the same configuration when needed:
 
-2) **RECOMMENDED** the `JaxRsAjaxRequestResolver` as the default callback url resolver, it will ensure that the endpoints won't redirect to the login page but answer 401 in case of authentication error
-
-3) a specific [`SessionStore`](http://www.pac4j.org/docs/session-store.html) using the `setSessionStore(sessionStore)` method (by default, with `JaxRsContextFactoryProvider`, session handling is not supported; with `ServletJaxRsContextFactoryProvider`, it uses the `ServletJaxRsSessionStore` which relies on the underlying Servlet Container HTTP session; and with `GrizzlyJaxRsContextFactoryProvider`, it uses the `GrizzlySessionStore` which relies on the underlying HTTP session managed by Grizzly).
-
-4) specific [matchers](http://www.pac4j.org/docs/matchers.html) via the `addMatcher(name, Matcher)` method.
-
-
-## JAX-RS Configuration
-
-The configuration is then passed to the various Providers and Features presented previously.
-
-For a bare JAX-RS implementation without session management and annotation-support (here with Jersey, to be adapted):
 ```java
-resourceConfig
-    .register(new JaxRsContextFactoryProvider(config))
-    .register(new Pac4JSecurityFeature(config));
+config.addAuthorizer("admin",
+    new org.pac4j.core.authorization.authorizer.RequireAnyRoleAuthorizer("ROLE_ADMIN"));
 ```
 
-For a Jersey-based and Servlet-based (e.g., Jetty or Grizzly Servlet) environment with session management, annotation support and method parameters injection:
+Resources can then use `@Pac4JSecurity(clients = "DirectBasicAuthClient", authorizers = "admin")`.
+
+For indirect clients, also set a callback URL and expose a [callback endpoint](Callback-configuration). `org.pac4j.jax.rs.pac4j.JaxRsUrlResolver` resolves relative URLs against the JAX-RS application context:
+
 ```java
-resourceConfig
-    .register(ServletJaxRsContextFactoryProvider.class)
-    .register(new Pac4JSecurityFeature(config))
+config.getClients().setCallbackUrl("/callback");
+config.getClients().setUrlResolver(new org.pac4j.jax.rs.pac4j.JaxRsUrlResolver());
+```
+
+For an API that should return HTTP 401 instead of starting a browser redirect, you can configure `org.pac4j.jax.rs.pac4j.JaxRsAjaxRequestResolver` through `config.getClients().setAjaxRequestResolver(...)`. Do not enable it for a browser flow that needs redirects to the identity provider.
+
+## Jersey 3.1 and 4.0 on Servlet
+
+Given your application's `Config config` and resource classes:
+
+```java
+import org.glassfish.jersey.server.ResourceConfig;
+import org.pac4j.jax.rs.features.Pac4JSecurityFeature;
+import org.pac4j.jax.rs.jersey.features.Pac4JValueFactoryProvider;
+import org.pac4j.jax.rs.servlet.features.Pac4JServletFeature;
+
+var application = new ResourceConfig(MeResource.class)
+    .register(new Pac4JServletFeature(config))
+    .register(new Pac4JSecurityFeature())
     .register(new Pac4JValueFactoryProvider.Binder());
 ```
 
-For a Jersey-based and Grizzly-based environment without Servlet but session management and annotation support and method parameters injection:
+Deploy this configuration through Jersey's Servlet integration. `Pac4JServletFeature` supplies a `ServletSessionStore` backed by `HttpSession`. No explicit session store factory is needed unless you want to override it.
+
+## Jersey on Grizzly without Servlet
+
+Use the same registration, replacing the Servlet feature with:
+
+```java
+.register(new org.pac4j.jax.rs.grizzly.features.Pac4JGrizzlyFeature(config))
 ```
-resourceConfig
-    .register(new GrizzlyJaxRsContextFactoryProvider(config))
-    .register(new Pac4JSecurityFeature(config))
+
+This supplies a `GrizzlySessionStore` backed by Grizzly sessions. The package and registration are the same in `jersey3-pac4j` and `jersey4-pac4j`.
+
+## An API without sessions
+
+For direct clients with no session persistence, use the generic feature and explicitly provide the no-op session store factory:
+
+```java
+import org.pac4j.jax.rs.features.Pac4JJaxRsFeature;
+import org.pac4j.jax.rs.pac4j.NoOpSessionStoreFactory;
+
+config.setSessionStoreFactory(NoOpSessionStoreFactory.INSTANCE);
+var application = new ResourceConfig(MeResource.class)
+    .register(new Pac4JJaxRsFeature(config))
+    .register(new Pac4JSecurityFeature())
     .register(new Pac4JValueFactoryProvider.Binder());
 ```
 
-For a Resteasy-based and Servlet-based (e.g., Undertow) environment with session management and annotation support:
+This is a deliberate sessionless configuration, not a Jersey limitation. For browser login and callbacks, use the Servlet or Grizzly session integration instead.
+
+To provide a custom store, call `config.setSessionStoreFactory(...)`. The Servlet and Grizzly features only set their default when no factory is configured: remove an explicit `NoOpSessionStoreFactory` before switching to container sessions.
+
+## RESTEasy 6.2 and 7.0 with Servlet and CDI
+
+Register the annotation feature **as a class**, so CDI constructs it and injects its JAX-RS context. Keep the feature carrying your configuration as an instance:
+
 ```java
-    public class MyApp extends Application {
-        ...
+import java.util.Set;
+import jakarta.ws.rs.core.Application;
+import org.pac4j.core.config.Config;
+import org.pac4j.jax.rs.features.Pac4JSecurityFeature;
+import org.pac4j.jax.rs.resteasy.features.Pac4JProfileInjectorFactory;
+import org.pac4j.jax.rs.servlet.features.Pac4JServletFeature;
 
-        @Override
-        public Set<Object> getSingletons() {
-            Config config = getConfig();
-            Set<Object> singletons = new HashSet<>();
-            singletons.add(new Pac4JSecurityFeature(config));
-            return singletons;
-        }
+public class MyApplication extends Application {
+    private final Config config;
 
-        @Override
-        public Set<Class<?>> getClasses() {
-            Set<Class<?>> classes = new HashSet<>();
-            classes.add(ServletJaxRsContextFactoryProvider.class);
-            classes.add(Pac4JProfileInjectorFactory.class);
-            return classes;
-        }
+    public MyApplication(Config config) {
+        this.config = config;
     }
-```
-For RestEasy, you need to include `resteasy-cdi` support to your project to ensure that dependencies are injected at runtime. Refer to the tests in `resteasy-pac4j` module.
-
-Note that a default value for the `clients` parameter of the `@Pac4JSecurity`
-annotation can be passed to the constructor of `Pac4JSecurityFeature`.
-
-## JAX-RS Autoscanning
-
-When autoscanning is enabled, dropping the jax-rs-pac4j jar in the classpath won't have any effect.
-The developper always need to make some choices on which provider must be used depending on its environment.
-
-A good practice in this context would be to define a JAX-RS `@Provider` to setup it like so:
-```java
-@Provider
-public class Pac4JFeature implements Feature {
 
     @Override
-    public boolean configure(FeatureContext context) {
-        context
-            .register(new JaxRsConfigProvider(config))
-            .register(new Pac4JSecurityFeature())
-            .register(new Pac4JValueFactoryProvider.Binder()) // only with Jersey
-            .register(new Pac4JProfileInjectorFactory()) // only with Resteasy
-            .register(new ServletJaxRsContextFactoryProvider());
+    public Set<Class<?>> getClasses() {
+        return Set.of(MeResource.class,
+            Pac4JSecurityFeature.class,
+            Pac4JProfileInjectorFactory.class);
+    }
 
-        return true;
+    @Override
+    public Set<Object> getSingletons() {
+        return Set.of(new Pac4JServletFeature(config));
     }
 }
 ```
 
-The content of this file would vary depending on your environment as explained in the previous section.
+This example assumes your bootstrap creates the `Application` instance with the configuration. If the server creates your application, obtain the configuration through your server's injection or bootstrap mechanism instead.
+
+Enable RESTEasy's CDI integration (`resteasy-cdi`) and a compatible CDI implementation. For an embedded deployment, configure `CdiInjectorFactory` and the CDI lifecycle; an application server normally handles this. See the complete [RESTEasy 6 test setup](https://github.com/pac4j/jax-rs-pac4j/blob/master/resteasy6/src/test/java/org/pac4j/jax/rs/rules/RestEasyUndertowServletRule.java) or [RESTEasy 7 test setup](https://github.com/pac4j/jax-rs-pac4j/blob/master/resteasy7/src/test/java/org/pac4j/jax/rs/rules/RestEasyUndertowServletRule.java).
+
+## Explicit registration
+
+Adding an integration JAR does not automatically secure resources. Register the environment feature, security feature and injection support explicitly as shown above, then [apply security](Apply-security) to your resources.
