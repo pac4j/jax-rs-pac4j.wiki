@@ -1,4 +1,4 @@
-The examples on this page target **jax-rs-pac4j 8.0.0 / pac4j 6.5.8** and use `jakarta.ws.rs` imports.
+The examples on this page target **jax-rs-pac4j 8.0.0 / pac4j 6.x** and use `jakarta.ws.rs` imports.
 
 ## Create the pac4j configuration
 
@@ -16,7 +16,7 @@ public class SecurityConfig {
 }
 ```
 
-The authenticator validates credentials against your user store and returns the authenticated profile. Add `org.pac4j:pac4j-http:6.5.8` for this client; see [Dependencies](Dependencies) for other protocols.
+The authenticator validates credentials against your user store and returns the authenticated profile. Add `org.pac4j:pac4j-http` at your chosen pac4j 6.x version for this client; see [Dependencies](Dependencies) for other protocols.
 
 Add named authorizers to the same configuration when needed:
 

@@ -1,6 +1,6 @@
 ## Version 8.0.0
 
-Use **Java 17 or later** and **pac4j 6.5.8**. Choose the integration matching the Jakarta REST runtime supplied by your application or application server:
+Use **Java 17 or later** and **pac4j 6.x**. All versions in the 6.x series are supported. Choose the integration matching the Jakarta REST runtime supplied by your application or application server:
 
 | Maven artifact (`org.pac4j`) | Runtime | Jakarta REST API |
 |---|---|---|
@@ -26,7 +26,7 @@ For example, for Jersey 4 and HTTP authentication:
 
 For RESTEasy 7, replace `jersey4-pac4j` with `resteasy7-pac4j`. All four integrations use version `8.0.0`.
 
-Add the appropriate [pac4j modules](https://www.pac4j.org/docs/clients.html) for your authentication mechanisms: `pac4j-oidc` for OpenID Connect, `pac4j-saml` for SAML, `pac4j-cas` for CAS, `pac4j-jwt` for JWT, etc. Keep their versions aligned with pac4j 6.5.8.
+Add the appropriate [pac4j modules](https://www.pac4j.org/docs/clients.html) for your authentication mechanisms: `pac4j-oidc` for OpenID Connect, `pac4j-saml` for SAML, `pac4j-cas` for CAS, `pac4j-jwt` for JWT, etc. Use the same pac4j 6.x version for all pac4j modules.
 
 The shared `org.pac4j.jax-rs:core` dependency is included transitively. The Jersey and RESTEasy runtime dependencies are provided by your application or server. Do not put both Jersey integrations, or both RESTEasy integrations, on the same classpath: each pair shares its Java package names.
 

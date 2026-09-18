@@ -1,6 +1,6 @@
 ## -> 8.0
 
-Version 8.0.0 keeps **Java 17** and **pac4j 6** (6.5.8 for this release).
+Version 8.0.0 keeps **Java 17** and supports the full **pac4j 6.x** series.
 
 ### Choose the integration for your runtime
 

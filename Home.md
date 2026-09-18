@@ -1,6 +1,6 @@
 # jax-rs-pac4j 8
 
-Secure Jakarta REST applications with pac4j. Version **8.0.0** supports **Jersey 3.1 and 4.0**, and **RESTEasy 6.2 and 7.0**, on **Java 17** with **pac4j 6.5.8**.
+Secure Jakarta REST applications with pac4j. Version **8.0.0** supports **Jersey 3.1 and 4.0**, and **RESTEasy 6.2 and 7.0**, on **Java 17** with support for the full **pac4j 6.x** series.
 
 ## Get started
 

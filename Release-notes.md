@@ -10,7 +10,7 @@ See the [pac4j release notes](http://www.pac4j.org/docs/release-notes.html) as w
 - Align Grizzly dependencies on 4.0.2 and restore execution of the Jersey test suites with JUnit Vintage.
 - Run 214 tests across the integrations and shared core, including a Servlet 6.1 integration test.
 - Remove the unused Log4j 1 dependency-management entry.
-- Keep Java 17 and pac4j 6.5.8 as the baseline.
+- Keep Java 17 and compatibility with the full pac4j 6.x series.
 
 See the [v8 migration guide](Migration-guide) and [dependency matrix](Dependencies).
 
