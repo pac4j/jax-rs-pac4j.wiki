@@ -1,3 +1,16 @@
+## -> 8.1
+
+Version 8.1.0 is a drop-in upgrade of 8.0.0 for most applications: update the version of your integration to `8.1.0`. Check the following behavior changes:
+
+- `AbstractFilter.isSkipResponse()` previously returned the opposite of the `skipResponse` setting. It now returns `true` when the pac4j response is skipped: invert your condition if you call it from a custom filter.
+- `DefaultJaxRsHttpActionAdapter` now applies the pac4j HTTP action when it is called outside of a pac4j filter, instead of silently ignoring it.
+- `CallbackFilter.isRenewSession()` is deprecated: use `getRenewSession()`, which returns `null` when the pac4j default applies.
+- A relative `@Pac4JLogout(defaultUrl = "/...")` is resolved against the JAX-RS application base path again (as before 7.0), like `@Pac4JCallback`. If you compensated by including the context path in the URL, remove it.
+- The cookies set by pac4j now carry their `HttpOnly` and `SameSite` attributes.
+- `GrizzlySessionStore` no longer creates a session when pac4j only reads from it. Custom subclasses should override `getSession(WebContext, boolean)`.
+- With Jersey, `@Pac4JProfile` parameters of type `Optional<X>` are now validated at startup: `X` must be a profile type (or a supertype such as `UserProfile` or `Object`).
+- `@Pac4JLogout` fails at startup if `localLogout`, `destroySession` or `centralLogout` has more than one value.
+
 ## -> 8.0
 
 Version 8.0.0 keeps **Java 17** and supports the full **pac4j 6.x** series.

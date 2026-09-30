@@ -1,4 +1,4 @@
-## Version 8.0.0
+## Version 8.1.0
 
 Use **Java 17 or later** and **pac4j 6.x**. All versions in the 6.x series are supported. Choose the integration matching the Jakarta REST runtime supplied by your application or application server:
 
@@ -15,31 +15,31 @@ For example, for Jersey 4 and HTTP authentication:
 <dependency>
   <groupId>org.pac4j</groupId>
   <artifactId>jersey4-pac4j</artifactId>
-  <version>8.0.0</version>
+  <version>8.1.0</version>
 </dependency>
 <dependency>
   <groupId>org.pac4j</groupId>
   <artifactId>pac4j-http</artifactId>
-  <version>6.5.8</version>
+  <version>6.5.9</version>
 </dependency>
 ```
 
-For RESTEasy 7, replace `jersey4-pac4j` with `resteasy7-pac4j`. All four integrations use version `8.0.0`.
+For RESTEasy 7, replace `jersey4-pac4j` with `resteasy7-pac4j`. All four integrations use version `8.1.0`.
 
 Add the appropriate [pac4j modules](https://www.pac4j.org/docs/clients.html) for your authentication mechanisms: `pac4j-oidc` for OpenID Connect, `pac4j-saml` for SAML, `pac4j-cas` for CAS, `pac4j-jwt` for JWT, etc. Use the same pac4j 6.x version for all pac4j modules.
 
 The shared `org.pac4j.jax-rs:core` dependency is included transitively. The Jersey and RESTEasy runtime dependencies are provided by your application or server. Do not put both Jersey integrations, or both RESTEasy integrations, on the same classpath: each pair shares its Java package names.
 
-Released artifacts are available from [Maven Central](https://repo.maven.apache.org/maven2/org/pac4j/). No snapshot repository is needed for version 8.0.0.
+Released artifacts are available from [Maven Central](https://repo.maven.apache.org/maven2/org/pac4j/). No snapshot repository is needed for version 8.1.0.
 
 ## Dependency sets used by the integration tests
 
-These are the tested versions for v8.0.0, not extra dependencies that every application must declare:
+These are the tested versions for v8.1.0, not extra dependencies that every application must declare:
 
 | Module | Runtime | Servlet API in tests | CDI / Weld | HTTP server in tests |
 |---|---|---|---|---|
-| `jersey3-pac4j` | Jersey 3.1.12 | 6.0.0 | — | Grizzly 4.0.2 |
-| `jersey4-pac4j` | Jersey 4.0.2 | 6.1.0 | — | Grizzly 4.0.2 |
+| `jersey3-pac4j` | Jersey 3.1.12 | 6.0.0 | — | Grizzly 4.1.0 |
+| `jersey4-pac4j` | Jersey 4.0.2 | 6.1.0 | — | Grizzly 4.1.0 |
 | `resteasy6-pac4j` | RESTEasy 6.2.19.Final | 6.0.0 | 4.0.1 / 5.1.7.Final | Undertow 2.3.26.Final |
 | `resteasy7-pac4j` | RESTEasy 7.0.5.Final | 6.1.0 | 4.1.0 / 6.0.4.Final | Undertow Core 2.4.3.Final + EE 2.0.2.Final |
 

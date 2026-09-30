@@ -29,7 +29,7 @@ Do not protect the callback with an authentication requirement that would start 
 
 | Parameter | Purpose |
 |---|---|
-| `defaultUrl` | Redirect destination when no originally requested URL is available (`/` by default). |
+| `defaultUrl` | Redirect destination when no originally requested URL is available (`/` by default). A URL starting with `/` is relative to the JAX-RS application base path. |
 | `renewSession` | Renews the session after login to prevent session fixation (`true` by default). |
 | `defaultClient` | Client used to finish login when the callback request does not identify one. |
 | `skipResponse` | Lets the resource build its own response instead of applying pac4j's normal redirect. |

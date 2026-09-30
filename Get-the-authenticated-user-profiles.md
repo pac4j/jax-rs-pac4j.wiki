@@ -14,7 +14,7 @@ public String me(@Pac4JProfile CommonProfile profile) {
 }
 ```
 
-The annotations are in `org.pac4j.jax.rs.annotations`; `CommonProfile` is in `org.pac4j.core.profile`. Use a client-specific profile type only when the configured client produces that type.
+The annotations are in `org.pac4j.jax.rs.annotations`; `CommonProfile` is in `org.pac4j.core.profile`. The parameter can also be declared as `UserProfile` (supported with Jersey since v8.1.0). Use a client-specific profile type only when the configured client produces that type.
 
 ## Optional profile
 
@@ -27,7 +27,7 @@ public String currentUser(@Pac4JProfile Optional<CommonProfile> profile) {
 }
 ```
 
-An optional injection does not itself trigger authentication. The profile must already be available to the request or session.
+`Optional<UserProfile>` is accepted as well. An optional injection does not itself trigger authentication. The profile must already be available to the request or session.
 
 ## Profile manager
 

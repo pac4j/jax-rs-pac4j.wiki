@@ -1,4 +1,4 @@
-The examples on this page target **jax-rs-pac4j 8.0.0 / pac4j 6.x** and use `jakarta.ws.rs` imports.
+The examples on this page target **jax-rs-pac4j 8.1.0 / pac4j 6.x** and use `jakarta.ws.rs` imports.
 
 ## Create the pac4j configuration
 
@@ -62,7 +62,7 @@ Use the same registration, replacing the Servlet feature with:
 .register(new org.pac4j.jax.rs.grizzly.features.Pac4JGrizzlyFeature(config))
 ```
 
-This supplies a `GrizzlySessionStore` backed by Grizzly sessions. The package and registration are the same in `jersey3-pac4j` and `jersey4-pac4j`.
+This supplies a `GrizzlySessionStore` backed by Grizzly sessions. A session is only created when pac4j stores data in it. The package and registration are the same in `jersey3-pac4j` and `jersey4-pac4j`.
 
 ## An API without sessions
 

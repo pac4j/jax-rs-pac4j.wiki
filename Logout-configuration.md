@@ -23,7 +23,7 @@ For a browser redirect after logout, omit `skipResponse = true` and configure `d
 
 | Parameter | Purpose |
 |---|---|
-| `defaultUrl` | Fallback redirect URL after logout. |
+| `defaultUrl` | Fallback redirect URL after logout. A URL starting with `/` is relative to the JAX-RS application base path. |
 | `logoutUrlPattern` | Allowed redirect URL pattern; relative URLs are allowed by default. |
 | `localLogout` | Removes the application profiles when enabled. |
 | `destroySession` | Invalidates the HTTP session when enabled. |

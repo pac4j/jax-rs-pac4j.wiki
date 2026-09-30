@@ -1,5 +1,22 @@
 See the [pac4j release notes](http://www.pac4j.org/docs/release-notes.html) as well.
 
+### Version 8.1.0
+
+- Upgrade to pac4j v6.5.9 and Grizzly 4.1.0.
+- Fix back-channel logout with the Servlet session store: the trackable session is the `HttpSession` again.
+- Resolve a relative `@Pac4JLogout(defaultUrl)` against the application base path again, like `@Pac4JCallback`.
+- Keep the `HttpOnly` and `SameSite` attributes of the cookies set by pac4j.
+- Do not create Grizzly sessions when pac4j only reads from the session.
+- Use the configured `SessionStore` for `@Pac4JProfileManager` injection with RESTEasy.
+- Allow the injection of `UserProfile` and `Optional<UserProfile>` with Jersey, and check the type argument of `Optional`.
+- Return the default port (80 or 443) when the request URL has no explicit port.
+- Read the request content without a content type, keep its line breaks and default to UTF-8.
+- Do not duplicate response cookies when several pac4j filters apply to the same resource.
+- `AbstractFilter.isSkipResponse()` returns the actual `skipResponse` setting; `CallbackFilter.isRenewSession()` is deprecated in favor of `getRenewSession()`.
+- Reject several values for `localLogout`, `destroySession` and `centralLogout` in `@Pac4JLogout`.
+
+See the [v8.1 migration notes](Migration-guide).
+
 ### Version 8.0.0
 
 - Add `jersey4-pac4j` for Jersey 4.0 / Jakarta REST 4.0.
